@@ -7,9 +7,17 @@ export class ManipulateStrings {
 		return input.replace(regex, "");
 	}
 
-	public removeThinkText(input: string): string {
-		const txtArr = input.split("<think>");
-		const filteredArr = txtArr.filter((word) => !word.startsWith("think:"));
-		return filteredArr.join(" ");
+	public removeThinkText(txt: string) {
+		const cursor = 0;
+
+		const start = txt.indexOf("<think>", cursor);
+		var end = txt.indexOf("</think>", start);
+
+		if (start === -1 || end === -1) {
+			return txt; // No <think> tags found, return original text
+		}
+
+		end += "</think>".length;
+		return txt.slice(0, start) + txt.slice(end);
 	}
 }
