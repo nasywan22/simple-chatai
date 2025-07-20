@@ -17,6 +17,7 @@ export default function main() {
 		if (!txt.trim()) return;
 
 		setIsLoading(true);
+		setText("Thinking...");
 
 		fetch("/api/endpoint-openai-api", {
 			method: "POST",
@@ -168,7 +169,10 @@ export default function main() {
 
 				{/* Footer */}
 				<div className='text-center mt-6 text-sm text-gray-500'>
-					<p>Powered by AI • Built with Next.js</p>
+					<p>
+						Powered by AI • Built with Next.js • Copyright © Gallahard
+						(Nasywan). All rights reserved.
+					</p>
 				</div>
 			</div>
 		</div>

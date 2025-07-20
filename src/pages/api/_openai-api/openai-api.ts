@@ -22,7 +22,7 @@ export function chatAI(prompt: string): Promise<string | null> {
 		})
 		.catch((error: any): string => {
 			console.error("Error fetching AI response:", error);
-			return "An error occurred while fetching the AI response.";
+			return `An error occurred while fetching the AI response. The error: ${error.message}`;
 		});
 
 	return aiResponse;
