@@ -3,13 +3,11 @@
 import type React from "react";
 
 import { useState } from "react";
-import { ManipulateStrings } from "@/scripts/manipulate-strings";
+import ReactMarkdown from "react-markdown";
 
 type Mode = "chat" | "summarize";
 
 export default function main() {
-	const StrUtils = new ManipulateStrings();
-
 	const [text, setText] = useState<string | null>("");
 	const [userInput, setUserInput] = useState("");
 
@@ -37,20 +35,21 @@ export default function main() {
 			},
 			body: JSON.stringify({ userInput: txt, AiMode: currentMode }),
 		})
-			.then((response) => {
-				if (!response.ok) {
-					throw new Error("Network response was not ok");
+			.then(
+				(
+					response: Response
+				): Promise<{ summaryResult?: string; error?: string }> => {
+					if (!response.ok) {
+						throw new Error("Network response was not ok");
+					}
+					return response.json();
 				}
-				return response.json();
+			)
+			.then((data: { summaryResult?: string }): void => {
+				const { summaryResult } = data;
+				setText(summaryResult || "No response from AI");
 			})
-			.then((data) => {
-				const { response } = data;
-
-				const newAIResponse = StrUtils.removeThinkText(response);
-
-				setText(newAIResponse || "No response from AI");
-			})
-			.catch((error) => {
+			.catch((error?: string): void => {
 				console.error("Error:", error);
 				setText("An error occurred while fetching the AI response.");
 			});
@@ -59,12 +58,14 @@ export default function main() {
 		setUserInput(""); // Clear input after sending
 	}
 
-	const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+	const handleSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
 		e.preventDefault();
 		doSomething(userInput);
 	};
 
-	const handleSummarize = (e: React.FormEvent<HTMLFormElement>) => {
+	const handleSummarize = async (
+		e: React.FormEvent<HTMLFormElement>
+	): Promise<void> => {
 		e.preventDefault();
 		if (!url.trim()) return;
 
@@ -75,27 +76,27 @@ export default function main() {
 			}: This is a simulated summary of the webpage content. The page discusses various topics and provides valuable information to readers.`
 		);
 
-		fetch("/api/endpoint-openai-api", {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify({ url, language, AiMode: currentMode }),
-		})
-			.then((response) => {
-				if (!response.ok) {
-					return response.json();
-				}
-				return response.json();
-			})
-			.then((data) => {
-				const { summary } = data;
-				setSummary(summary || "No summary available.");
-			})
-			.catch((error) => {
-				console.error("Error:", error);
-				setSummary(error || "An error occurred while summarizing the page.");
+		try {
+			const res: Response = await fetch("/api/endpoint-openai-api", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ url, language, AiMode: currentMode }),
 			});
+
+			if (!res.ok) {
+				throw new Error(res.statusText);
+			}
+
+			const aiResponse = await res.json();
+			setSummary(
+				aiResponse.summaryResult || "No summary available for the provided URL."
+			);
+		} catch (error) {
+			console.error("Error fetching summary:", error);
+			setSummary(`An error occurred while fetching the summary: ${error}`);
+		}
 
 		setIsSummarizing(false);
 	};
@@ -195,7 +196,9 @@ export default function main() {
 								{text ? (
 									<div className='flex justify-start'>
 										<div className='max-w-xs lg:max-w-md px-4 py-3 bg-blue-600 text-white rounded-2xl rounded-tl-md shadow-md'>
-											<p className='text-sm leading-relaxed'>{text}</p>
+											<p className='text-sm leading-relaxed whitespace-pre-wrap'>
+												<ReactMarkdown>{text}</ReactMarkdown>
+											</p>
 										</div>
 									</div>
 								) : (

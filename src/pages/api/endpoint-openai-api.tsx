@@ -43,8 +43,8 @@ export default async function handler(
 	try {
 		const response: string | null | unknown = await sendRequestToAI(userInput);
 		return res.status(200).json({ summaryResult: response });
-	} catch (error) {
-		console.error("Error processing request:", error);
-		return res.status(500).json({ error });
+	} catch (errorMessage) {
+		console.error("Error processing request:", errorMessage);
+		return res.status(500).json({ errorMessage });
 	}
 }
