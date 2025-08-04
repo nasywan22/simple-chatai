@@ -1,5 +1,4 @@
 import { OpenAI } from "openai";
-import { streamText } from "ai";
 
 const client = new OpenAI({
 	baseURL: "https://api.aimlapi.com/v1",
@@ -28,14 +27,7 @@ export function chatAI(prompt: string): Promise<string | unknown> {
 				throw new Error("No content in AI response.");
 			}
 
-			const result = streamText({
-				// @ts-ignore
-				text: choice.message.content,
-				// @ts-ignore
-				streaming: true,
-			});
-
-			return result;
+			return choice.message.content;
 		})
 		.catch((error): string => {
 			console.error("Error fetching AI response:", error);
